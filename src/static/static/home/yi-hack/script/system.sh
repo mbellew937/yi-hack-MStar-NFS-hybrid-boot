@@ -65,6 +65,12 @@ fi
 mount --bind /home/yi-hack/script/wifidhcp.sh /home/app/script/wifidhcp.sh
 mount --bind /home/yi-hack/script/ethdhcp.sh /home/app/script/ethdhcp.sh
 
+# NFS Hybrid Boot - mount NFS overlays if configured
+if [ -f $YI_HACK_PREFIX/script/nfs_boot.sh ]; then
+    log "Starting NFS hybrid boot"
+    $YI_HACK_PREFIX/script/nfs_boot.sh start
+fi
+
 # Remove core files, if any
 rm -f $YI_PREFIX/core
 rm -f $YI_HACK_PREFIX/bin/core

@@ -143,3 +143,31 @@ do
         fi
     fi
 done
+
+# NFS Configuration check
+NFS_CONF_FILE="/home/yi-hack/etc/nfs.conf"
+
+NFS_PARMS="
+NFS_ENABLE=no
+NFS_SERVER=192.168.1.51
+NFS_PATH=/srv/nfs/yi-cameras/{HOSTNAME}
+NFS_OPTS=nolock,tcp,rsize=32768,wsize=32768
+NFS_OVERLAY_TARGETS=config,scripts
+NFS_FALLBACK=local
+NFS_RETRY_COUNT=3
+NFS_RETRY_DELAY=5
+NFS_DEBUG=no
+NFS_RECORDINGS=no
+NFS_RECORDINGS_PATH=/srv/nfs/yi-recordings/{HOSTNAME}"
+
+if [ ! -f $NFS_CONF_FILE ]; then
+    touch $NFS_CONF_FILE
+fi
+for i in $NFS_PARMS
+do
+    key=$(echo $i | cut -d "=" -f1)
+    value=$(echo $i | cut -d "=" -f2)
+    if ! grep -q $key $NFS_CONF_FILE; then
+        echo "$i" >> $NFS_CONF_FILE
+    fi
+done

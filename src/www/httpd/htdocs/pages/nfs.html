@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>NFS Hybrid Boot - Yi Hack</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/normalize.css">
+    <link rel="stylesheet" href="css/skeleton.css">
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+    <div class="container main-container">
+        <div id="menucontainer"></div>
+
+        <h3>NFS Hybrid Boot Configuration</h3>
+        <hr>
+
+        <p>
+            NFS Hybrid Boot allows you to mount configuration and scripts from a central NFS server,
+            enabling centralized management of multiple cameras while maintaining local fallback capability.
+        </p>
+
+        <div id="loading-status" class="status-message">Loading...</div>
+
+        <h4 class="no-margin">NFS Settings</h4>
+        <hr class="tiny-margin">
+        <div class="row">
+            <div class="twelve columns configs-switch">
+                <table class="u-full-width padded-table config-table">
+                    <tbody>
+                    <tr class="row">
+                        <td>Enable NFS Boot</td>
+                        <td>
+                            <label class="switch small">
+                                <input type="checkbox" data-key="NFS_ENABLE"/>
+                                <span class="slider round"></span>
+                                <span class="switch-text"></span>
+                            </label>
+                            <span class="switch-description">
+                                Enable NFS hybrid boot overlay mounting.
+                            </span>
+                        </td>
+                    </tr>
+                    <tr class="row">
+                        <td>NFS Server</td>
+                        <td>
+                            <input class="u-full-width" type="text" placeholder="192.168.1.51" data-key="NFS_SERVER" id="NFS_SERVER">
+                            <span class="switch-description">
+                                IP address of the NFS server.
+                            </span>
+                        </td>
+                    </tr>
+                    <tr class="row">
+                        <td>NFS Path</td>
+                        <td>
+                            <input class="u-full-width" type="text" placeholder="/srv/nfs/yi-cameras/{HOSTNAME}" data-key="NFS_PATH" id="NFS_PATH">
+                            <span class="switch-description">
+                                NFS export path. Use {HOSTNAME} as placeholder for camera hostname.
+                            </span>
+                        </td>
+                    </tr>
+                    <tr class="row">
+                        <td>Mount Options</td>
+                        <td>
+                            <input class="u-full-width" type="text" placeholder="nolock,tcp,rsize=32768,wsize=32768" data-key="NFS_OPTS" id="NFS_OPTS">
+                            <span class="switch-description">
+                                NFS mount options.
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h4 class="no-margin">Overlay Targets</h4>
+        <hr class="tiny-margin">
+        <div class="row">
+            <div class="twelve columns configs-switch">
+                <table class="u-full-width padded-table config-table">
+                    <tbody>
+                    <tr class="row">
+                        <td>Overlay Targets</td>
+                        <td>
+                            <input class="u-full-width" type="text" placeholder="config,scripts" data-key="NFS_OVERLAY_TARGETS" id="NFS_OVERLAY_TARGETS">
+                            <span class="switch-description">
+                                Comma-separated list of targets to overlay: config, scripts, www, home
+                            </span>
+                        </td>
+                    </tr>
+                    <tr class="row">
+                        <td>NFS Recordings</td>
+                        <td>
+                            <label class="switch small">
+                                <input type="checkbox" data-key="NFS_RECORDINGS"/>
+                                <span class="slider round"></span>
+                                <span class="switch-text"></span>
+                            </label>
+                            <span class="switch-description">
+                                Store recordings on NFS instead of SD card.
+                            </span>
+                        </td>
+                    </tr>
+                    <tr class="row">
+                        <td>Recordings Path</td>
+                        <td>
+                            <input class="u-full-width" type="text" placeholder="/srv/nfs/yi-recordings/{HOSTNAME}" data-key="NFS_RECORDINGS_PATH" id="NFS_RECORDINGS_PATH">
+                            <span class="switch-description">
+                                NFS path for recordings storage.
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h4 class="no-margin">Fallback Settings</h4>
+        <hr class="tiny-margin">
+        <div class="row">
+            <div class="twelve columns configs-switch">
+                <table class="u-full-width padded-table config-table">
+                    <tbody>
+                    <tr class="row">
+                        <td>Fallback Behavior</td>
+                        <td>
+                            <select data-key="NFS_FALLBACK" id="NFS_FALLBACK">
+                                <option value="local">Local (use flash if NFS fails)</option>
+                                <option value="retry">Retry (keep trying NFS)</option>
+                                <option value="halt">Halt (stop boot if NFS fails)</option>
+                            </select>
+                            <span class="switch-description">
+                                What to do if NFS mount fails.
+                            </span>
+                        </td>
+                    </tr>
+                    <tr class="row">
+                        <td>Retry Count</td>
+                        <td>
+                            <input class="u-full-width" type="number" min="1" max="30" placeholder="3" data-key="NFS_RETRY_COUNT" id="NFS_RETRY_COUNT">
+                            <span class="switch-description">
+                                Number of retry attempts.
+                            </span>
+                        </td>
+                    </tr>
+                    <tr class="row">
+                        <td>Retry Delay</td>
+                        <td>
+                            <input class="u-full-width" type="number" min="1" max="60" placeholder="5" data-key="NFS_RETRY_DELAY" id="NFS_RETRY_DELAY">
+                            <span class="switch-description">
+                                Delay between retries (seconds).
+                            </span>
+                        </td>
+                    </tr>
+                    <tr class="row">
+                        <td>Debug Logging</td>
+                        <td>
+                            <label class="switch small">
+                                <input type="checkbox" data-key="NFS_DEBUG"/>
+                                <span class="slider round"></span>
+                                <span class="switch-text"></span>
+                            </label>
+                            <span class="switch-description">
+                                Enable verbose NFS boot logging.
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="align-right">
+            <span class="strong">Changes take effect after camera reboot.</span>
+        </div>
+        <br/>
+
+        <div class="row">
+            <div class="four columns">
+                <button class="button-primary" id="button-save">Apply</button>
+            </div>
+            <div class="four columns">
+                <button id="button-test">Test Connection</button>
+            </div>
+            <div class="four columns">
+                <button id="button-status">View Status</button>
+            </div>
+        </div>
+
+        <div id="status-output" class="status-output" style="display:none;">
+            <h5>NFS Status</h5>
+            <pre id="status-content"></pre>
+        </div>
+
+    </div>
+
+    <script src="js/vendor/jquery-3.3.1.min.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/modules/nfs.js"></script>
+</body>
+</html>
